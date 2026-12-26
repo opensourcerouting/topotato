@@ -116,7 +116,7 @@ class MLDBasic(TestBase, AutoFixture, setup=Setup):
         logchecks = yield from AssertLog.make(
             dut,
             "pim6d",
-            "[MLD default:dut-h1 (*,ff05::1234)] NOINFO => JOIN",
+            re_mld_sg("dut-h1", "*", "ff05::1234", "NOINFO => JOIN"),
             maxwait=2.0,
         )
         logchecks.xfail("Unidentified kernel weirdness regarding MLD timers")
@@ -160,7 +160,7 @@ class MLDBasic(TestBase, AutoFixture, setup=Setup):
         logchecks = yield from AssertLog.make(
             dut,
             "pim6d",
-            "[MLD default:dut-h1 (%s,ff05::2345)] NOINFO => JOIN" % srcaddr,
+            re_mld_sg("dut-h1", srcaddr, "ff05::2345", "NOINFO => JOIN"),
             maxwait=3.0,
         )
 
@@ -233,7 +233,7 @@ class MLDBasic(TestBase, AutoFixture, setup=Setup):
         logchecks = yield from AssertLog.make(
             dut,
             "pim6d",
-            f"[MLD default:dut-h1 ({srcaddr},ff05::3456)] NOINFO => JOIN",
+            re_mld_sg("dut-h1", srcaddr, "ff05::3456", "NOINFO => JOIN"),
             maxwait=2.0,
         )
 

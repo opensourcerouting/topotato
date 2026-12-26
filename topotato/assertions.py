@@ -503,7 +503,7 @@ class AssertLog(TimedMixin, TopotatoAssertion):
 
                 text = msg.text
                 if isinstance(self._msg, re.Pattern):
-                    m = self._msg.match(text)
+                    m = self._msg.search(text)
                     if not m:
                         continue
                 else:

@@ -5,6 +5,8 @@
 Basic IPv6 PIM test.
 """
 
+import re
+
 from topotato.v1 import *
 from topotato.multicast import *
 from topotato.scapy import ScapySend
@@ -123,7 +125,7 @@ class PIM6Basic(TestBase, AutoFixture, setup=Setup):
         logchecks = yield from AssertLog.make(
             r2,
             "pim6d",
-            "[MLD default:r2-h2 (%s,ff05::2345)] NOINFO => JOIN" % srcaddr,
+            re_mld_sg("r2-h2", srcaddr, "ff05::2345", "NOINFO => JOIN"),
             maxwait=3.0,
         )
 
@@ -134,7 +136,9 @@ class PIM6Basic(TestBase, AutoFixture, setup=Setup):
         yield from AssertLog.make(
             r1,
             "pim6d",
-            "pim_forward_start: (S,G)=(%s,ff05::2345) oif=r1-r2" % srcaddr,
+            re.compile(
+                rf"pim_forward_start: \(S,G\)={re_sg(srcaddr, 'ff05::2345')} oif=r1-r2"
+            ),
             maxwait=3.0,
         )
 

@@ -5,8 +5,10 @@
 Test against unexpected delays in PIMv6 prune propagation across routers.
 """
 
+import re
+
 from topotato.v1 import *
-from topotato.multicast import MulticastReceiver
+from topotato.multicast import MulticastReceiver, re_mld_sg, re_sg
 from topotato.scapy import ScapySend
 from scapy.layers.inet6 import (
     IPv6,
@@ -144,7 +146,7 @@ class PIM6PrunePropagate(TestBase, AutoFixture, setup=Setup):
         logchecks = yield from AssertLog.make(
             r4,
             "pim6d",
-            f"[MLD default:r4-lan4 ({srcaddr},ff35::2345)] NOINFO => JOIN",
+            re_mld_sg("r4-lan4", srcaddr, "ff35::2345", "NOINFO => JOIN"),
             maxwait=2.0,
         )
 
@@ -156,7 +158,7 @@ class PIM6PrunePropagate(TestBase, AutoFixture, setup=Setup):
             yield from AssertLog.make(
                 rtr,
                 "pim6d",
-                f"recv_join: join (S,G)=({srcaddr},ff35::2345)",
+                re.compile(rf"recv_join: join \(S,G\)={re_sg(srcaddr, 'ff35::2345')}"),
                 maxwait=2.0,
             )
 
@@ -190,13 +192,13 @@ class PIM6PrunePropagate(TestBase, AutoFixture, setup=Setup):
         logchecks = yield from AssertLog.make(
             r4,
             "pim6d",
-            f"[MLD default:r4-lan4 ({self.srcaddr},ff35::2345)] JOIN => JOIN_EXPIRING",
+            re_mld_sg("r4-lan4", self.srcaddr, "ff35::2345", "JOIN => JOIN_EXPIRING"),
             maxwait=2.0,
         )
         logchecks += yield from AssertLog.make(
             r4,
             "pim6d",
-            f"[MLD default:r4-lan4 ({self.srcaddr},ff35::2345)] JOIN_EXPIRING => NOINFO",
+            re_mld_sg("r4-lan4", self.srcaddr, "ff35::2345", "JOIN_EXPIRING => NOINFO"),
             maxwait=12.0,
         )
 

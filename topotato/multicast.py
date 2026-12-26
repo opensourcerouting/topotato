@@ -6,6 +6,7 @@ Multicast Assertions/Modifiers for topotato tests
 """
 
 import ipaddress
+import re
 import socket
 import struct
 
@@ -21,6 +22,8 @@ if typing.TYPE_CHECKING:
 
 __all__ = [
     "MulticastReceiver",
+    "re_mld_sg",
+    "re_sg",
 ]
 
 # these definitions are sadly missing from socket.* as of python 3.10
@@ -33,6 +36,25 @@ MCAST_UNBLOCK_SOURCE: int = getattr(socket, "MCAST_UNBLOCK_SOURCE", 44)
 MCAST_LEAVE_GROUP: int = getattr(socket, "MCAST_LEAVE_GROUP", 45)
 MCAST_JOIN_SOURCE_GROUP: int = getattr(socket, "MCAST_JOIN_SOURCE_GROUP", 46)
 MCAST_LEAVE_SOURCE_GROUP: int = getattr(socket, "MCAST_LEAVE_SOURCE_GROUP", 47)
+
+
+def re_sg(source, group, vrf="default") -> str:
+    """
+    Regex for (S,G) in FRR logs, with or without the (vrf:id:table) prefix.
+    """
+    return rf"(?:\({re.escape(vrf)}:\d+:\d+\))?" + re.escape(f"({source},{group})")
+
+
+def re_mld_sg(ifname, source, group, msg, vrf="default") -> re.Pattern:
+    """
+    Regex for the pim6d MLD (S,G) log messages.
+
+    FRR up to 10.8: ``[MLD vrf:ifname (S,G)] msg``, later versions:
+    ``[MLD ifname (vrf:id:table)(S,G)] msg``.
+    """
+    ifname = re.escape(ifname)
+    prefix = rf"(?:{re.escape(vrf)}:{ifname}|{ifname})"
+    return re.compile(rf"\[MLD {prefix} {re_sg(source, group, vrf)}\] {re.escape(msg)}")
 
 
 class Sockaddr:
